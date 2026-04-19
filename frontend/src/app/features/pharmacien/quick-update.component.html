@@ -1,0 +1,49 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — quick-update.component.html -->
+<app-header></app-header>
+<main class="quick-container">
+
+  <div class="quick-header">
+    <a routerLink="/pharmacien/dashboard" class="back-link">← Retour</a>
+    <h1>⚡ Mise à jour rapide des stocks</h1>
+    <p class="subtitle">Modifiez les quantités et cliquez sur Valider.</p>
+  </div>
+
+  <app-skeleton-loader *ngIf="loading()" variant="list" [count]="8"></app-skeleton-loader>
+
+  <div class="stock-list" *ngIf="!loading()">
+    <div *ngFor="let item of stocks()" class="stock-row" [class.stock-row--modified]="item.dirty">
+      <span class="med-name">{{ item.medication_name }}</span>
+
+      <div class="stock-inputs">
+        <div class="input-group">
+          <label>Qté</label>
+          <input type="number" min="0" class="qty-input"
+                 [(ngModel)]="item.quantity"
+                 (ngModelChange)="markDirty(item)" />
+        </div>
+        <div class="input-group">
+          <label>Prix FCFA</label>
+          <input type="number" min="0" class="price-input"
+                 [(ngModel)]="item.price_fcfa"
+                 (ngModelChange)="markDirty(item)" />
+        </div>
+        <button class="btn-rupture" (click)="setOutOfStock(item)" title="Marquer en rupture">
+          ❌ Rupture
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barre de validation sticky -->
+  <div class="save-bar" *ngIf="!loading()">
+    <span class="save-info" *ngIf="dirtyItems.length > 0">
+      {{ dirtyItems.length }} modification(s) en attente
+    </span>
+    <span class="save-info" *ngIf="dirtyItems.length === 0">Aucune modification</span>
+    <button class="btn-save" [disabled]="saving() || dirtyItems.length === 0" (click)="saveAll()">
+      {{ saving() ? 'Enregistrement...' : '✅ Valider toutes les modifications' }}
+    </button>
+  </div>
+
+</main>
+<app-footer></app-footer>

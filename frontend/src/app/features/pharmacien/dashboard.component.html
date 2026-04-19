@@ -1,0 +1,125 @@
+<!-- PharmaGeo CM v7 — Pharmacien Dashboard — Nathanael Ketsiam -->
+<app-header></app-header>
+<main class="page-container">
+
+  <!-- Alerte vérification en attente -->
+  <div class="verify-banner" *ngIf="stats() && !stats()!.is_verified" role="alert">
+    <div class="verify-banner__icon">
+      <span class="material-symbols-outlined">pending</span>
+    </div>
+    <div class="verify-banner__text">
+      <strong>En attente de vérification</strong>
+      <span>Uploadez votre licence pour activer votre pharmacie sur la plateforme.</span>
+    </div>
+    <a routerLink="/pharmacien/profile" class="pg-btn pg-btn--secondary pg-btn--sm">
+      <span class="material-symbols-outlined">upload_file</span>
+      Uploader
+    </a>
+  </div>
+
+  <!-- Hero header -->
+  <div class="pharm-hero">
+    <div class="pharm-hero__info">
+      <div class="pharm-hero__label">Espace Pharmacien</div>
+      <h1 class="pharm-hero__title">
+        <span class="material-symbols-outlined">local_pharmacy</span>
+        Tableau de bord
+      </h1>
+      <p class="pharm-hero__sync" *ngIf="stats()?.last_update">
+        <span class="material-symbols-outlined">sync</span>
+        Synchronisé le {{ stats()!.last_update | date:'dd/MM/yyyy à HH:mm' }}
+      </p>
+    </div>
+    <a routerLink="/pharmacien/stocks/quick" class="pg-btn pg-btn--primary pharm-hero__cta">
+      <span class="material-symbols-outlined">bolt</span>
+      Mise à jour rapide
+    </a>
+  </div>
+
+  <!-- Chargement skeleton -->
+  <app-skeleton-loader *ngIf="!stats()" variant="card" [count]="3"></app-skeleton-loader>
+
+  <!-- Stats 3 cartes -->
+  <div class="stats-grid stats-grid--3" *ngIf="stats()">
+    <div class="stat-card stat-card--green">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">inventory_2</span>
+      </div>
+      <div class="stat-value">{{ stats()!.total_stocks }}</div>
+      <div class="stat-label">Médicaments en stock</div>
+      <div class="pg-status-dot pg-status-dot--active" style="position:absolute;top:1rem;right:1rem"></div>
+    </div>
+
+    <div class="stat-card" [ngClass]="stats()!.out_of_stock > 0 ? 'stat-card--red' : 'stat-card--green'">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">{{ stats()!.out_of_stock > 0 ? 'block' : 'check_circle' }}</span>
+      </div>
+      <div class="stat-value">{{ stats()!.out_of_stock }}</div>
+      <div class="stat-label">En rupture de stock</div>
+      <div class="pg-status-dot pg-status-dot--error" style="position:absolute;top:1rem;right:1rem"
+           *ngIf="stats()!.out_of_stock > 0"></div>
+    </div>
+
+    <div class="stat-card" [ngClass]="stats()!.unread_alerts > 0 ? 'stat-card--amber' : 'stat-card--green'">
+      <div class="stat-icon">
+        <span class="material-symbols-outlined">notifications_active</span>
+      </div>
+      <div class="stat-value">{{ stats()!.unread_alerts }}</div>
+      <div class="stat-label">Alertes non lues</div>
+      <div class="pg-status-dot pg-status-dot--warning" style="position:absolute;top:1rem;right:1rem"
+           *ngIf="stats()!.unread_alerts > 0"></div>
+    </div>
+  </div>
+
+  <!-- Navigation rapide -->
+  <div class="pharm-nav">
+    <a routerLink="/pharmacien/stocks" class="pharm-nav__item">
+      <span class="material-symbols-outlined">view_list</span>
+      <span>Gérer les stocks</span>
+      <span class="material-symbols-outlined pharm-nav__arrow">chevron_right</span>
+    </a>
+    <a routerLink="/pharmacien/stocks/quick" class="pharm-nav__item">
+      <span class="material-symbols-outlined">bolt</span>
+      <span>Mise à jour rapide</span>
+      <span class="material-symbols-outlined pharm-nav__arrow">chevron_right</span>
+    </a>
+    <a routerLink="/pharmacien/stocks/import" class="pharm-nav__item">
+      <span class="material-symbols-outlined">upload_file</span>
+      <span>Importer CSV</span>
+      <span class="material-symbols-outlined pharm-nav__arrow">chevron_right</span>
+    </a>
+    <a routerLink="/pharmacien/alerts" class="pharm-nav__item">
+      <span class="material-symbols-outlined">notifications</span>
+      <span>Mes alertes</span>
+      <span class="pharm-nav__badge" *ngIf="stats()?.unread_alerts">{{ stats()!.unread_alerts }}</span>
+      <span class="material-symbols-outlined pharm-nav__arrow">chevron_right</span>
+    </a>
+    <a routerLink="/pharmacien/profile" class="pharm-nav__item">
+      <span class="material-symbols-outlined">manage_accounts</span>
+      <span>Profil & Licence</span>
+      <span class="material-symbols-outlined pharm-nav__arrow">chevron_right</span>
+    </a>
+  </div>
+
+  <!-- Top médicaments recherchés -->
+  <div class="top-searched" *ngIf="stats()?.top_searched?.length">
+    <div class="top-searched__header">
+      <span class="material-symbols-outlined">trending_up</span>
+      <h2>Médicaments les plus recherchés</h2>
+    </div>
+    <div class="top-searched__list">
+      <div *ngFor="let item of stats()!.top_searched; let i = index" class="top-item">
+        <div class="top-item__rank" [attr.data-rank]="i + 1">#{{ i + 1 }}</div>
+        <div class="top-item__bar-wrap">
+          <div class="top-item__name">{{ item.name }}</div>
+          <div class="top-item__bar">
+            <div class="top-item__bar-fill" [style.width.%]="(item.count / stats()!.top_searched[0].count) * 100"></div>
+          </div>
+        </div>
+        <div class="top-item__count">{{ item.count }}</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+<app-footer></app-footer>

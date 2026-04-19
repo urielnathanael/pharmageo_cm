@@ -1,0 +1,44 @@
+# ============================================================
+# PharmaGeo CM — .gitignore
+# Auteur : Nathanael Ketsiam
+# ============================================================
+
+# Environnement Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# Variables d'environnement (NE JAMAIS COMMITTER)
+.env
+*.env
+
+# Logs
+logs/
+*.log
+
+# Backups (ne pas versionner)
+backups/
+*.sql.gz
+
+# Uploads utilisateurs
+uploads/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Base de données locale
+*.db
+*.sqlite

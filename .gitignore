@@ -1,0 +1,39 @@
+# PharmaGeo CM - Root .gitignore
+
+# Compiled output
+node_modules/
+dist/
+tmp/
+out-tsc/
+bazel-out/
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+backend/uploads/
+backend/logs/
+
+# Database
+database/data/
+*.sqlite
+*.db
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Environment / Secret
+.env
+*.env
+! .env.production.example
+
+# Logs
+*.log

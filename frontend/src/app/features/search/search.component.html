@@ -1,0 +1,646 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — search.component.html -->
+<app-header />
+
+<!-- ══════════════════════════════════════════════════════════
+     MODAL LOCALISATION
+     ══════════════════════════════════════════════════════════ -->
+@if (showLocationModal()) {
+  <div class="modal-overlay" (click)="showLocationModal.set(false)" role="dialog" aria-modal="true" aria-label="Sélectionner votre localisation">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <span class="material-symbols-outlined modal-icon">location_on</span>
+        <h2>Choisir votre localisation</h2>
+        <p class="modal-subtitle">GPS non disponible — sélectionnez votre ville au Cameroun</p>
+      </div>
+
+      <div class="city-grid">
+        @for (city of cities; track city.name) {
+          <button
+            class="city-btn"
+            [class.active]="selectedCity()?.name === city.name"
+            (click)="selectCity(city)"
+            type="button"
+          >{{ city.name }}</button>
+        }
+      </div>
+
+      @if (selectedCity()?.quarters?.length) {
+        <div class="quarter-section">
+          <p class="quarter-label">Quartier (optionnel)</p>
+          <div class="quarter-grid">
+            @for (q of selectedCity()!.quarters; track q.name) {
+              <button
+                class="quarter-btn"
+                [class.active]="selectedQuarter()?.name === q.name"
+                (click)="selectedQuarter.set(q)"
+                type="button"
+              >{{ q.name }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="modal-actions">
+        <button class="btn-secondary" (click)="showLocationModal.set(false)" type="button">Annuler</button>
+        <button class="btn-primary" (click)="confirmLocation()" [disabled]="!selectedCity()" type="button">
+          <span class="material-symbols-outlined">check</span>
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ══════════════════════════════════════════════════════════
+     SWITCH MODE (simple / avancé)
+     ══════════════════════════════════════════════════════════ -->
+<div class="mode-switcher-bar">
+  <div class="mode-switcher">
+    <button
+      class="mode-tab"
+      [class.active]="!isAdvanced()"
+      (click)="switchMode('simple')"
+      type="button"
+    >
+      <span class="material-symbols-outlined">search</span>
+      Recherche rapide
+    </button>
+    <button
+      class="mode-tab"
+      [class.active]="isAdvanced()"
+      (click)="switchMode('advanced')"
+      type="button"
+    >
+      <span class="material-symbols-outlined">tune</span>
+      Recherche avancée
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     VUE SIMPLE
+     ══════════════════════════════════════════════════════════ -->
+@if (!isAdvanced()) {
+
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1 class="hero-title">
+        Trouvez votre <span class="text-white">traitement</span>
+        <span class="text-accent"> en temps réel.</span>
+      </h1>
+
+      <!-- Barre de recherche -->
+      <div class="search-bar-wrapper" role="search">
+        <div class="search-bar">
+          <!-- Input médicament -->
+          <div class="search-input-group">
+            <span class="material-symbols-outlined search-icon">search</span>
+            <input
+              class="search-input"
+              type="search"
+              placeholder="Rechercher un médicament..."
+              [(ngModel)]="query"
+              (ngModelChange)="onQueryInput($event)"
+              (keydown.enter)="search()"
+              autocomplete="off"
+              aria-label="Nom du médicament"
+            />
+            <!-- Suggestions autocomplete -->
+            @if (suggestions().length > 0) {
+              <ul class="suggestions-dropdown" role="listbox">
+                @for (s of suggestions(); track s) {
+                  <li role="option">
+                    <button class="suggestion-item" (click)="selectSuggestion(s)" type="button">
+                      <span class="material-symbols-outlined">local_pharmacy</span>
+                      {{ s }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+
+          <!-- Séparateur -->
+          <div class="search-divider"></div>
+
+          <!-- Ville -->
+          <button
+            class="search-location-btn"
+            (click)="showLocationModal.set(true)"
+            type="button"
+            aria-label="Changer de ville"
+          >
+            <span class="location-label">{{ selectedCity()?.name ?? 'Localisation' }}</span>
+            <span class="material-symbols-outlined">location_on</span>
+          </button>
+
+          <!-- Séparateur -->
+          <div class="search-divider"></div>
+
+          <!-- Rayon -->
+          <button class="search-radius-btn" type="button" aria-label="Rayon de recherche">
+            <span>{{ radius }}km</span>
+            <span class="material-symbols-outlined">my_location</span>
+          </button>
+
+          <!-- CTA -->
+          <button
+            class="btn-search-cta"
+            (click)="search()"
+            [disabled]="isLoading()"
+            type="button"
+            aria-label="Lancer la recherche"
+          >
+            @if (isLoading()) {
+              <span class="spinner-sm"></span>
+              Recherche...
+            } @else {
+              Rechercher disponibilité
+            }
+          </button>
+        </div>
+
+        <!-- Rayon slider (optionnel) -->
+        <div class="radius-hint">
+          <label class="radius-label" for="radius-slider">Rayon : {{ radius }} km</label>
+          <input
+            id="radius-slider"
+            class="radius-slider"
+            type="range"
+            min="1" max="50" step="1"
+            [(ngModel)]="radius"
+            aria-label="Rayon de recherche en kilomètres"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Résultats ─────────────────────────────────────────── -->
+
+  @if (uiState() !== 'idle') {
+    <section class="results-section">
+
+      <!-- En-tête résultats -->
+      @if (uiState() === 'results') {
+        <div class="results-header">
+          <div>
+            <h2 class="results-title">Résultats pour "{{ query }}"</h2>
+            @if (selectedCity()) {
+              <span class="results-location">à {{ selectedCity()!.name }}</span>
+            }
+          </div>
+          <span class="results-count">{{ total() | number }} établissement{{ total() > 1 ? 's' : '' }} trouvé{{ total() > 1 ? 's' : '' }}</span>
+        </div>
+      }
+
+      <!-- Loading skeleton -->
+      @if (uiState() === 'loading') {
+        <div class="results-header skeleton-line" style="width:320px;height:24px;margin-bottom:24px;"></div>
+        <div class="results-grid">
+          @for (i of skeletonItems; track $index) {
+            <app-skeleton-loader type="card" />
+          }
+        </div>
+      }
+
+      <!-- Grille résultats -->
+      @if (uiState() === 'results') {
+        <div class="results-grid">
+          @for (result of results(); track result.id; let idx = $index) {
+
+            <!-- Card résultat normale (positions 0 à 4) -->
+            @if (idx < 5) {
+              <article
+                class="result-card"
+                [ngClass]="'status-' + statusCssKey(result)"
+                role="article"
+                [attr.aria-label]="result.medication.name + ' — ' + result.pharmacy.name"
+              >
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <h3 class="card-med-name">{{ result.medication.name }}</h3>
+                    <p class="card-med-dci">
+                      {{ result.medication.dci }}
+                      @if (result.medication.laboratory) {
+                        <span class="separator">•</span>
+                        {{ result.medication.laboratory }}
+                      }
+                    </p>
+                  </div>
+                  <div class="status-badge" [ngClass]="'badge-' + statusCssKey(result)" [attr.aria-label]="statusLabel(result)">
+                    <span class="status-dot"></span>
+                    {{ statusLabel(result) }}
+                  </div>
+                </div>
+
+                <div class="card-meta">
+                  <div class="meta-item">
+                    <span class="material-symbols-outlined meta-icon" [ngClass]="'icon-' + statusCssKey(result)">store</span>
+                    <span>{{ result.pharmacy.name }}</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="material-symbols-outlined meta-icon">near_me</span>
+                    <span>{{ result.distance_km | number:'1.1-1' }} km</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="material-symbols-outlined meta-icon sync-icon" [ngClass]="freshnessKey(result.freshness ?? 'old')">schedule</span>
+                    <span>{{ syncLabel(result) }}</span>
+                  </div>
+                </div>
+
+                @if (result.quantity > 0) {
+                  <div class="card-price">
+                    {{ result.price_fcfa | number }} FCFA
+                    <span class="price-qty">({{ result.quantity }} unités)</span>
+                  </div>
+                }
+
+                <div class="card-actions">
+                  @if (getStatus(result) === 'available') {
+                    <button class="btn-action btn-reserve" type="button">
+                      <span class="material-symbols-outlined">shopping_bag</span>
+                      Réserver
+                    </button>
+                    <a [href]="whatsappUrl(result)" target="_blank" rel="noopener" class="btn-action btn-wa" aria-label="Contacter par WhatsApp">
+                      <span class="material-symbols-outlined">chat</span>
+                    </a>
+                    <a [href]="trafficUrl(result)" target="_blank" rel="noopener" class="btn-action btn-nav" aria-label="Itinéraire">
+                      <span class="material-symbols-outlined">directions</span>
+                    </a>
+                  } @else if (getStatus(result) === 'order') {
+                    <button class="btn-action btn-order" type="button">
+                      Commander (24h)
+                    </button>
+                    <a [href]="whatsappUrl(result)" target="_blank" rel="noopener" class="btn-action btn-wa" aria-label="Contacter par WhatsApp">
+                      <span class="material-symbols-outlined">chat</span>
+                    </a>
+                  } @else {
+                    <button class="btn-action btn-disabled" disabled type="button">
+                      Indisponible
+                    </button>
+                  }
+                </div>
+              </article>
+            }
+
+            <!-- Carte interactive en 6e position (idx === 5) -->
+            @if (idx === 4) {
+              <div class="map-card" (click)="openMap()" role="button" tabindex="0" (keydown.enter)="openMap()" aria-label="Ouvrir la vue carte">
+                <div id="search-map" class="map-preview"></div>
+                <div class="map-card-overlay">
+                  <div class="map-card-icon">
+                    <span class="material-symbols-outlined">map</span>
+                  </div>
+                  <h3 class="map-card-title">Vue Carte Interactive</h3>
+                  <p class="map-card-desc">Visualisez en un coup d'œil toutes les officines avec stock disponible autour de vous.</p>
+                  <span class="map-card-link">
+                    Ouvrir la carte
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                  </span>
+                </div>
+              </div>
+            }
+
+          }
+
+          <!-- Si moins de 5 résultats, afficher la carte en dernière position -->
+          @if (results().length < 5) {
+            <div class="map-card" (click)="openMap()" role="button" tabindex="0" (keydown.enter)="openMap()">
+              <div id="search-map" class="map-preview"></div>
+              <div class="map-card-overlay">
+                <div class="map-card-icon">
+                  <span class="material-symbols-outlined">map</span>
+                </div>
+                <h3 class="map-card-title">Vue Carte Interactive</h3>
+                <p class="map-card-desc">Visualisez toutes les officines avec stock disponible autour de vous.</p>
+                <span class="map-card-link">Ouvrir la carte <span class="material-symbols-outlined">arrow_forward</span></span>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages() > 1) {
+          <nav class="pagination" aria-label="Pagination des résultats">
+            <button
+              class="page-btn"
+              (click)="goToPage(currentPage() - 1)"
+              [disabled]="currentPage() === 1"
+              aria-label="Page précédente"
+              type="button"
+            >
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+
+            @for (p of pageNumbers; track p) {
+              <button
+                class="page-btn"
+                [class.active]="p === currentPage()"
+                (click)="goToPage(p)"
+                [attr.aria-current]="p === currentPage() ? 'page' : null"
+                type="button"
+              >{{ p }}</button>
+            }
+
+            <button
+              class="page-btn"
+              (click)="goToPage(currentPage() + 1)"
+              [disabled]="currentPage() === totalPages()"
+              aria-label="Page suivante"
+              type="button"
+            >
+              <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+          </nav>
+        }
+      }
+
+      <!-- Empty state -->
+      @if (uiState() === 'empty') {
+        <app-empty-state
+          icon="medication_liquid"
+          title="Aucun résultat trouvé"
+          [message]="'Aucune pharmacie ne propose «\u00a0' + query + '\u00a0» dans un rayon de ' + radius + ' km. Essayez d\'élargir la recherche.'"
+        />
+      }
+
+      <!-- Error state -->
+      @if (uiState() === 'error') {
+        <div class="error-banner" role="alert">
+          <span class="material-symbols-outlined error-icon">wifi_off</span>
+          <div>
+            <p class="error-title">Erreur de connexion</p>
+            <p class="error-msg">{{ errorMessage() }}</p>
+          </div>
+          <button class="btn-retry" (click)="search()" type="button">Réessayer</button>
+        </div>
+      }
+
+    </section>
+  }
+
+  <!-- Bandeau légal -->
+  <div class="legal-banner" role="note">
+    <span class="material-symbols-outlined legal-icon">info</span>
+    <p>Les données de stock sont fournies par les pharmacies partenaires. Consultez l'horodatage de chaque résultat.</p>
+  </div>
+
+}
+
+<!-- ══════════════════════════════════════════════════════════
+     VUE AVANCÉE
+     ══════════════════════════════════════════════════════════ -->
+@if (isAdvanced()) {
+  <section class="advanced-section">
+    <div class="advanced-hero">
+      <h1 class="advanced-title">Recherche Avancée</h1>
+      <p class="advanced-subtitle">Localisez précisément vos traitements dans le réseau PharmaGeo CM.</p>
+    </div>
+
+    <!-- Formulaire avancé -->
+    <div class="advanced-form-card">
+
+      <!-- Input principal -->
+      <div class="adv-search-input-group">
+        <span class="material-symbols-outlined adv-search-icon">add_circle</span>
+        <input
+          class="adv-search-input"
+          type="search"
+          placeholder="Rechercher un médicament ou une pathologie..."
+          [(ngModel)]="query"
+          (keydown.enter)="searchAdvanced()"
+          autocomplete="off"
+          aria-label="Médicament ou pathologie"
+        />
+      </div>
+
+      <!-- Filtres -->
+      <div class="adv-filters-grid">
+
+        <!-- Localisation -->
+        <div class="adv-filter-group">
+          <label class="adv-filter-label" for="adv-location">LOCALISATION</label>
+          <div class="adv-input-icon-wrapper">
+            <span class="material-symbols-outlined adv-input-icon">location_on</span>
+            <input
+              id="adv-location"
+              class="adv-filter-input"
+              type="text"
+              placeholder="Ville ou quartier"
+              [ngModel]="advancedFilters().locationText"
+              (ngModelChange)="patchFilter('locationText', $event)"
+              aria-label="Ville ou quartier"
+            />
+          </div>
+        </div>
+
+        <!-- Rayon -->
+        <div class="adv-filter-group">
+          <label class="adv-filter-label" for="adv-radius">RAYON</label>
+          <div class="adv-select-wrapper">
+            <select
+              id="adv-radius"
+              class="adv-filter-select"
+              [ngModel]="advancedFilters().radius"
+              (ngModelChange)="patchFilter('radius', +$event)"
+              aria-label="Rayon de recherche"
+            >
+              @for (r of radiusOptions; track r) {
+                <option [value]="r">{{ r }}km</option>
+              }
+            </select>
+            <span class="material-symbols-outlined select-arrow">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Catégorie -->
+        <div class="adv-filter-group">
+          <label class="adv-filter-label" for="adv-category">CATÉGORIE</label>
+          <div class="adv-select-wrapper">
+            <select
+              id="adv-category"
+              class="adv-filter-select"
+              [ngModel]="advancedFilters().category"
+              (ngModelChange)="patchFilter('category', $event)"
+              aria-label="Catégorie médicament"
+            >
+              @for (cat of categories; track cat.value) {
+                <option [value]="cat.value">{{ cat.label }}</option>
+              }
+            </select>
+            <span class="material-symbols-outlined select-arrow">expand_more</span>
+          </div>
+        </div>
+
+        <!-- Disponibilité -->
+        <div class="adv-filter-group">
+          <label class="adv-filter-label" for="adv-availability">DISPONIBILITÉ</label>
+          <div class="adv-select-wrapper">
+            <select
+              id="adv-availability"
+              class="adv-filter-select"
+              [ngModel]="advancedFilters().availability"
+              (ngModelChange)="patchFilter('availability', $event)"
+              aria-label="Filtre disponibilité"
+            >
+              @for (opt of availabilityOptions; track opt.value) {
+                <option [value]="opt.value">{{ opt.label }}</option>
+              }
+            </select>
+            <span class="material-symbols-outlined select-arrow">expand_more</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bouton recherche avancée -->
+      <button
+        class="btn-advanced-search"
+        (click)="searchAdvanced()"
+        [disabled]="isLoading()"
+        type="button"
+        aria-label="Lancer la recherche avancée"
+      >
+        @if (isLoading()) {
+          <span class="spinner-sm"></span>
+          Recherche en cours...
+        } @else {
+          <span class="material-symbols-outlined">search</span>
+          Lancer la recherche avancée
+        }
+      </button>
+    </div>
+
+    <!-- ─── Résultats avancés ──────────────────────────────── -->
+    @if (uiState() !== 'idle') {
+      <div class="adv-results-section">
+
+        @if (uiState() === 'loading') {
+          <div class="adv-results-header skeleton-line" style="width:280px;height:20px;"></div>
+          <div class="adv-results-grid">
+            @for (i of skeletonItems.slice(0,3); track $index) {
+              <app-skeleton-loader type="card" />
+            }
+          </div>
+        }
+
+        @if (uiState() === 'results') {
+          <div class="adv-results-header">
+            <div>
+              <h2 class="adv-results-title">Résultats filtrés</h2>
+              <p class="adv-results-sub">{{ total() }} pharmacie{{ total() > 1 ? 's' : '' }} trouvée{{ total() > 1 ? 's' : '' }} à proximité de votre position</p>
+            </div>
+            <div class="adv-sort-group">
+              <span class="adv-sort-label">TRIER PAR :</span>
+              <div class="adv-select-wrapper">
+                <select
+                  class="adv-filter-select adv-sort-select"
+                  [ngModel]="advancedFilters().sortBy"
+                  (ngModelChange)="patchFilter('sortBy', $event); searchAdvanced()"
+                  aria-label="Trier les résultats"
+                >
+                  @for (opt of sortOptions; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                  }
+                </select>
+                <span class="material-symbols-outlined select-arrow">expand_more</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="adv-results-grid">
+            @for (result of results(); track result.id) {
+              <article
+                class="adv-result-card"
+                [ngClass]="'adv-status-' + statusCssKey(result)"
+                role="article"
+                [attr.aria-label]="result.medication.name + ' — ' + result.pharmacy.name"
+              >
+                <div class="adv-card-top">
+                  <div class="adv-status-badge" [ngClass]="'badge-' + statusCssKey(result)">
+                    {{ statusLabel(result) }}
+                  </div>
+                  <span class="adv-distance">{{ result.distance_km | number:'1.1-1' }}km</span>
+                </div>
+
+                <div class="adv-card-body">
+                  <h3 class="adv-med-name">{{ result.medication.name }}</h3>
+                  <p class="adv-med-detail">
+                    {{ result.medication.dci }}
+                    @if (result.quantity > 0) {
+                      <span class="separator">•</span> {{ result.quantity }} {{ result.medication.unit ?? 'unités' }}
+                    }
+                  </p>
+                </div>
+
+                <div class="adv-pharmacy-row">
+                  <span class="material-symbols-outlined adv-pharm-icon">store</span>
+                  <span class="adv-pharm-name">{{ result.pharmacy.name }}</span>
+                </div>
+
+                <div class="adv-card-actions">
+                  <a [routerLink]="['/pharmacies', result.pharmacy.id]" class="btn-view-card" type="button">
+                    Voir la fiche
+                  </a>
+                  <a [href]="whatsappUrl(result)" target="_blank" rel="noopener" class="btn-action btn-wa-sm" aria-label="WhatsApp">
+                    <span class="material-symbols-outlined">chat</span>
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+
+          <!-- Pagination avancée -->
+          @if (totalPages() > 1) {
+            <nav class="pagination" aria-label="Pagination des résultats avancés">
+              <button class="page-btn" (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() === 1" type="button">
+                <span class="material-symbols-outlined">chevron_left</span>
+              </button>
+              @for (p of pageNumbers; track p) {
+                <button class="page-btn" [class.active]="p === currentPage()" (click)="goToPage(p)" type="button">{{ p }}</button>
+              }
+              <button class="page-btn" (click)="goToPage(currentPage() + 1)" [disabled]="currentPage() === totalPages()" type="button">
+                <span class="material-symbols-outlined">chevron_right</span>
+              </button>
+            </nav>
+          }
+        }
+
+        @if (uiState() === 'empty') {
+          <app-empty-state
+            icon="search_off"
+            title="Aucun résultat pour ces filtres"
+            message="Élargissez le rayon ou modifiez les filtres de disponibilité."
+          />
+        }
+
+        @if (uiState() === 'error') {
+          <div class="error-banner" role="alert">
+            <span class="material-symbols-outlined error-icon">wifi_off</span>
+            <div>
+              <p class="error-title">Erreur de connexion</p>
+              <p class="error-msg">{{ errorMessage() }}</p>
+            </div>
+            <button class="btn-retry" (click)="searchAdvanced()" type="button">Réessayer</button>
+          </div>
+        }
+
+      </div>
+    }
+
+    <!-- Bloc Traçabilité & Qualité -->
+    <div class="quality-block">
+      <div class="quality-icon-wrap">
+        <span class="material-symbols-outlined quality-icon">verified_user</span>
+      </div>
+      <div class="quality-text">
+        <h3 class="quality-title">Traçabilité & Qualité</h3>
+        <p class="quality-desc">Tous les médicaments répertoriés sur PharmaGeo CM proviennent de pharmacies certifiées et respectent la chaîne du froid et les normes de stockage internationales. Votre santé est notre priorité.</p>
+      </div>
+    </div>
+
+  </section>
+}
+
+<app-footer />

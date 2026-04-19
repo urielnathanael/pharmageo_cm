@@ -1,0 +1,279 @@
+<div class="pharmacy-detail-modal">
+  <!-- Overlay semi-transparent -->
+  <div class="modal-overlay" (click)="closeModal()"></div>
+
+  <!-- Contenu du modal -->
+  <div class="modal-content">
+    <!-- Header avec fermeture -->
+    <div class="modal-header">
+      <button class="btn-close" (click)="closeModal()" title="Fermer">✕</button>
+    </div>
+
+    <!-- Main content -->
+    <div class="modal-body">
+      @if (isLoading()) {
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <p>Chargement des détails...</p>
+        </div>
+      } @else if (errorMessage()) {
+        <div class="error-alert">
+          <span class="error-icon">❌</span>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      } @else if (pharmacy) {
+        <!-- Onglets -->
+        <div class="tabs-navigation">
+          @for (tab of tabs; track tab.key) {
+            <button
+              class="tab-button"
+              [class.active]="activeTab() === tab.key"
+              (click)="selectTab(tab.key)"
+            >
+              {{ tab.label }}
+            </button>
+          }
+        </div>
+
+        <!-- Statut réseau -->
+        <div class="network-status">
+          <span class="status-dot">●</span>
+          <span>Réseau actif — {{ activeNetworkCount() }} pharmacies</span>
+        </div>
+
+        <!-- Contenu par onglet -->
+        @if (activeTab() === 'pharmacies') {
+          <div class="tab-content pharmacies-tab">
+            <!-- Badge partenaire -->
+            <div class="partner-badge">PHARMACIE PARTENAIRE VÉRIFIÉE</div>
+
+            <!-- Titre et infos principales -->
+            <h2 class="pharmacy-title">{{ pharmacy.name }}</h2>
+
+            <div class="pharmacy-info-section">
+              <div class="info-item">
+                <span class="info-icon">📍</span>
+                <div class="info-text">
+                  <span class="info-label">Adresse</span>
+                  <span class="info-value">{{ pharmacy.address }}</span>
+                </div>
+              </div>
+
+              <div class="info-item">
+                <span class="info-icon">📞</span>
+                <div class="info-text">
+                  <span class="info-label">Téléphone</span>
+                  <span class="info-value">{{ pharmacy.phoneNumber }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Horaires d'ouverture -->
+            <div class="opening-hours-section">
+              <h3 class="section-title">Horaires d'ouverture</h3>
+              <div class="hours-list">
+                <div class="hour-item">
+                  <span class="day">Lundi</span>
+                  <span class="time">08:30 – 19:30</span>
+                </div>
+                <div class="hour-item">
+                  <span class="day">Mardi</span>
+                  <span class="time">08:30 – 19:30</span>
+                </div>
+                <div class="hour-item">
+                  <span class="day">Mercredi</span>
+                  <span class="time">08:30 – 19:30</span>
+                </div>
+                <div class="hour-item">
+                  <span class="day">Jeudi</span>
+                  <span class="time">08:30 – 19:30</span>
+                </div>
+                <div class="hour-item">
+                  <span class="day">Vendredi</span>
+                  <span class="time">08:30 – 19:30</span>
+                </div>
+                <div class="hour-item">
+                  <span class="day">Samedi</span>
+                  <span class="time">09:00 – 18:00</span>
+                </div>
+                <div class="hour-item closed">
+                  <span class="day">Dimanche</span>
+                  <span class="time">FERMÉ</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stock disponible -->
+            <div class="stock-section">
+              <h3 class="section-title">Stock disponible</h3>
+
+              <!-- Recherche médicament -->
+              <div class="search-input-wrapper">
+                <span class="search-icon">🔍</span>
+                <input
+                  type="text"
+                  class="search-input"
+                  placeholder="Rechercher un médicament..."
+                  (input)="onSearchInput($event)"
+                  [value]="searchQuery()"
+                />
+              </div>
+
+              <!-- Tableau stock -->
+              <div class="stock-table">
+                <div class="table-header">
+                  <div class="col-medication">MÉDICAMENT</div>
+                  <div class="col-forme">FORME</div>
+                  <div class="col-quantite">QUANTITÉ</div>
+                  <div class="col-synch">DERNIÈRE SYNC.</div>
+                </div>
+
+                @if (stock().length === 0) {
+                  <div class="empty-state">
+                    <p>Aucun médicament trouvé</p>
+                  </div>
+                } @else {
+                  @for (medication of stock(); track medication.id) {
+                    <div class="table-row" (click)="selectMedicationForReservation(medication)">
+                      <div class="col-medication">
+                        <div class="med-name">{{ medication.name }}</div>
+                        <div class="med-lab">{{ medication.laboratory }}</div>
+                      </div>
+                      <div class="col-forme">{{ medication.form }}</div>
+                      <div class="col-quantite">
+                        <span class="quantity-badge" [class]="getQuantityBadgeClass(medication.availableQuantity)">
+                          ● {{ getQuantityText(medication.availableQuantity) }}
+                        </span>
+                      </div>
+                      <div class="col-synch">Il y a {{ medication.lastSyncTime }}</div>
+                    </div>
+                  }
+                }
+              </div>
+
+              <!-- Warning orange -->
+              <div class="warning-message">
+                ⚠️ LES DONNÉES DE STOCK SONT FOURNIES PAR LES PHARMACIES PARTENAIRES.
+                CONSULTEZ L'HORODATAGE DE CHAQUE RÉSULTAT.
+              </div>
+            </div>
+
+            <!-- Mini-carte -->
+            <div class="mini-map-section">
+              <div #miniMapContainer class="mini-map-container"></div>
+            </div>
+
+            <!-- Infos pratiques -->
+            <div class="practical-info">
+              <div class="info-card">
+                <span class="info-card-icon">👤</span>
+                <span class="info-card-label">DISTANCE</span>
+                <span class="info-card-value">{{ pharmacy.distance || 0 }}m</span>
+              </div>
+              <div class="info-card">
+                <span class="info-card-icon">✅</span>
+                <span class="info-card-label">FIABILITÉ</span>
+                <span class="info-card-value">Hautement fiable</span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Onglets : Recherche -->
+        @if (activeTab() === 'recherche') {
+          <div class="tab-content">
+            <p>Contenu de l'onglet Recherche</p>
+          </div>
+        }
+
+        <!-- Onglets : Ordonnances -->
+        @if (activeTab() === 'ordonnances') {
+          <div class="tab-content">
+            <p>Contenu de l'onglet Ordonnances</p>
+          </div>
+        }
+
+        <!-- Onglets : Mon compte -->
+        @if (activeTab() === 'compte') {
+          <div class="tab-content">
+            <p>Contenu de l'onglet Mon compte</p>
+          </div>
+        }
+      }
+    </div>
+
+    <!-- Modal réservation (overlay secondaire) -->
+    @if (selectedMedication(); as medication) {
+      <div class="reservation-modal-overlay" (click)="selectedMedication.set(null)"></div>
+      <div class="reservation-modal">
+        <div class="reservation-header">
+          <h3>Réserver un traitement</h3>
+          <button class="btn-close" (click)="selectedMedication.set(null)">✕</button>
+        </div>
+
+        <div class="reservation-body">
+          <p class="reservation-info">
+            Sélectionnez la quantité souhaitée pour le médicament :
+            <strong>{{ medication.name }}</strong>
+          </p>
+
+          <!-- Sélecteur quantité -->
+          <div class="quantity-selector">
+            <button
+              class="qty-btn"
+              (click)="decrementQuantity()"
+              [disabled]="reservationQuantity() <= 1"
+            >
+              −
+            </button>
+            <input
+              type="number"
+              class="qty-input"
+              [value]="reservationQuantity()"
+              min="1"
+              [max]="medication.availableQuantity"
+              readonly
+            />
+            <button
+              class="qty-btn"
+              (click)="incrementQuantity()"
+              [disabled]="reservationQuantity() >= medication.availableQuantity"
+            >
+              +
+            </button>
+          </div>
+
+          <!-- Bouton envoi -->
+          <button
+            class="btn-submit"
+            (click)="submitReservation()"
+            [disabled]="isReservationLoading()"
+          >
+            @if (isReservationLoading()) {
+              ⏳ Envoi en cours...
+            } @else {
+              ▶ Envoyer la demande
+            }
+          </button>
+
+          <!-- Message info -->
+          <p class="reservation-note">
+            💬 La commande sera confirmée par la pharmacie sous 2h.
+          </p>
+
+          <!-- Messages de succès/erreur -->
+          @if (successMessage()) {
+            <div class="success-alert">
+              ✅ {{ successMessage() }}
+            </div>
+          }
+          @if (errorMessage()) {
+            <div class="error-alert">
+              ❌ {{ errorMessage() }}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</div>

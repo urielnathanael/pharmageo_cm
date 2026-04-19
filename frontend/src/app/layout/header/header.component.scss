@@ -1,0 +1,212 @@
+// Header v7 — Bamiléké Glass
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: var(--pg-glass);
+  backdrop-filter: var(--pg-glass-blur);
+  -webkit-backdrop-filter: var(--pg-glass-blur);
+  border-bottom: 1px solid var(--pg-border);
+  height: 64px;
+
+  &__inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--pg-font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--pg-text);
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+
+    .material-symbols-outlined {
+      font-size: 22px;
+      color: var(--pg-green);
+      font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  }
+
+  &__logo-accent {
+    color: var(--pg-green);
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex: 1;
+
+    a {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--pg-r-full);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--pg-text-muted);
+      text-decoration: none;
+      transition: all var(--pg-transition);
+      white-space: nowrap;
+
+      .material-symbols-outlined { font-size: 18px; }
+
+      &:hover {
+        color: var(--pg-text);
+        background: var(--pg-surface-3);
+      }
+
+      &.active {
+        color: var(--pg-green);
+        background: var(--pg-green-glow);
+        font-weight: 600;
+      }
+    }
+
+    .btn-quick-action {
+      background: var(--pg-green-glow);
+      color: var(--pg-green);
+      border: 1px solid rgba(47,232,162,0.2);
+      font-weight: 700;
+      &:hover { background: rgba(47,232,162,0.2); }
+    }
+
+    @media (max-width: 768px) { display: none; }
+  }
+
+  &__user {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+    flex-shrink: 0;
+
+    @media (max-width: 768px) { display: none; }
+  }
+
+  &__avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: var(--pg-green-glow);
+    border: 2px solid rgba(47,232,162,0.3);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--pg-font-display);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--pg-green);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  &__user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  &__name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--pg-text);
+    line-height: 1.2;
+  }
+
+  &__logout-btn {
+    width: 34px; height: 34px;
+    background: transparent;
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-r-md);
+    color: var(--pg-text-muted);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all var(--pg-transition);
+
+    .material-symbols-outlined { font-size: 18px; }
+    &:hover { color: var(--pg-red); border-color: rgba(255,107,107,0.3); background: var(--pg-red-glow); }
+  }
+
+  &__burger {
+    display: none;
+    width: 40px; height: 40px;
+    background: transparent;
+    border: 1px solid var(--pg-border);
+    border-radius: var(--pg-r-md);
+    color: var(--pg-text-muted);
+    cursor: pointer;
+    margin-left: auto;
+    align-items: center; justify-content: center;
+
+    @media (max-width: 768px) { display: flex; }
+    &:hover { background: var(--pg-surface-3); color: var(--pg-text); }
+  }
+
+  // Mobile menu
+  &__mobile {
+    position: fixed;
+    top: 64px; left: 0; right: 0;
+    background: var(--pg-surface-1);
+    border-bottom: 1px solid var(--pg-border);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    z-index: 199;
+    box-shadow: var(--pg-shadow-md);
+
+    a, button {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      border-radius: var(--pg-r-lg);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      color: var(--pg-text-muted);
+      text-decoration: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      font-family: var(--pg-font-body);
+      transition: all var(--pg-transition);
+      text-align: left;
+
+      .material-symbols-outlined { font-size: 22px; flex-shrink: 0; }
+      &:hover { background: var(--pg-surface-3); color: var(--pg-text); }
+      &.active { background: var(--pg-green-glow); color: var(--pg-green); font-weight: 600; }
+    }
+  }
+}
+
+// Role badges
+.role-badge {
+  font-size: 0.625rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1px 6px;
+  border-radius: 3px;
+
+  &--patient     { background: var(--pg-blue-glow);  color: var(--pg-blue); }
+  &--pharmacien  { background: var(--pg-green-glow); color: var(--pg-green); }
+  &--admin       { background: var(--pg-amber-glow); color: var(--pg-amber); }
+  &--super_admin { background: var(--pg-red-glow);   color: var(--pg-red); }
+}
+
+.btn-logout-mobile {
+  margin-top: 0.5rem;
+  color: var(--pg-red) !important;
+  .material-symbols-outlined { color: var(--pg-red) !important; }
+}

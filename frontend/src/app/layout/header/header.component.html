@@ -1,0 +1,121 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — header.component.html -->
+<header class="header">
+  <div class="header__inner">
+
+    <!-- Logo -->
+    <a routerLink="/" class="header__logo">
+      <span class="material-symbols-outlined" aria-hidden="true">medication</span>
+      PharmaGeo <span class="header__logo-accent">CM</span>
+    </a>
+
+    <!-- Navigation Patient -->
+    <nav *ngIf="isPatient" class="header__nav" aria-label="Navigation patient">
+      <a routerLink="/search" routerLinkActive="active">
+        <span class="material-symbols-outlined">search</span>Recherche
+      </a>
+      <a routerLink="/profile" routerLinkActive="active">
+        <span class="material-symbols-outlined">person</span>Mon Profil
+      </a>
+      <a routerLink="/profile/activity" routerLinkActive="active">
+        <span class="material-symbols-outlined">history</span>Mon Activité
+      </a>
+    </nav>
+
+    <!-- Navigation Pharmacien -->
+    <nav *ngIf="isPharmacien" class="header__nav" aria-label="Navigation pharmacien">
+      <a routerLink="/pharmacien/dashboard" routerLinkActive="active">
+        <span class="material-symbols-outlined">dashboard</span>Tableau de bord
+      </a>
+      <a routerLink="/pharmacien/stocks" routerLinkActive="active">
+        <span class="material-symbols-outlined">inventory_2</span>Mes Stocks
+      </a>
+      <a routerLink="/pharmacien/stocks/quick" routerLinkActive="active" class="btn-quick-action">
+        <span class="material-symbols-outlined">bolt</span>Mise à jour rapide
+      </a>
+    </nav>
+
+    <!-- Navigation Admin -->
+    <nav *ngIf="isAdmin" class="header__nav" aria-label="Navigation admin">
+      <a routerLink="/admin/dashboard" routerLinkActive="active">
+        <span class="material-symbols-outlined">dashboard</span>Tableau de bord
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active">
+        <span class="material-symbols-outlined">group</span>Utilisateurs
+      </a>
+      <a routerLink="/admin/pharmacies" routerLinkActive="active">
+        <span class="material-symbols-outlined">local_pharmacy</span>Pharmacies
+      </a>
+      <a routerLink="/admin/logs/connections" routerLinkActive="active">
+        <span class="material-symbols-outlined">event_note</span>Logs
+      </a>
+      <a *ngIf="isSuperAdmin" routerLink="/admin/logs/audit" routerLinkActive="active">
+        <span class="material-symbols-outlined">manage_search</span>Audit
+      </a>
+    </nav>
+
+    <!-- Zone utilisateur -->
+    <div class="header__user" *ngIf="user">
+      <div class="header__avatar" [attr.aria-label]="user.first_name + ' ' + user.last_name">
+        {{ user.first_name[0] }}{{ user.last_name[0] }}
+      </div>
+      <div class="header__user-info">
+        <span class="header__name">{{ user.first_name }} {{ user.last_name }}</span>
+        <span class="role-badge" [ngClass]="roleBadgeClass()">{{ roleLabel() }}</span>
+      </div>
+      <button class="header__logout-btn" (click)="logout()" title="Déconnexion" aria-label="Déconnexion">
+        <span class="material-symbols-outlined">logout</span>
+      </button>
+    </div>
+
+    <!-- Hamburger mobile -->
+    <button class="header__burger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen" aria-label="Menu de navigation">
+      <span class="material-symbols-outlined">{{ menuOpen ? 'close' : 'menu' }}</span>
+    </button>
+  </div>
+
+  <!-- Menu mobile -->
+  <div class="header__mobile" *ngIf="menuOpen" role="navigation" aria-label="Menu mobile">
+    <ng-container *ngIf="isPatient">
+      <a routerLink="/search" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">search</span>Recherche
+      </a>
+      <a routerLink="/profile" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">person</span>Mon Profil
+      </a>
+      <a routerLink="/profile/activity" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">history</span>Mon Activité
+      </a>
+    </ng-container>
+
+    <ng-container *ngIf="isPharmacien">
+      <a routerLink="/pharmacien/dashboard" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">dashboard</span>Tableau de bord
+      </a>
+      <a routerLink="/pharmacien/stocks" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">inventory_2</span>Mes Stocks
+      </a>
+      <a routerLink="/pharmacien/stocks/quick" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">bolt</span>Mise à jour rapide
+      </a>
+    </ng-container>
+
+    <ng-container *ngIf="isAdmin">
+      <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">dashboard</span>Tableau de bord
+      </a>
+      <a routerLink="/admin/users" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">group</span>Utilisateurs
+      </a>
+      <a routerLink="/admin/pharmacies" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">local_pharmacy</span>Pharmacies
+      </a>
+      <a routerLink="/admin/logs/connections" routerLinkActive="active" (click)="toggleMenu()">
+        <span class="material-symbols-outlined">event_note</span>Logs
+      </a>
+    </ng-container>
+
+    <button class="btn-logout-mobile" (click)="logout()">
+      <span class="material-symbols-outlined">logout</span>Déconnexion
+    </button>
+  </div>
+</header>

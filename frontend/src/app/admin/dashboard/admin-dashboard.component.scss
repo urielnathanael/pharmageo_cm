@@ -1,0 +1,271 @@
+// ============================================================================
+// PharmaGeo CM — admin-dashboard.component.scss
+// Nathanael Ketsiam — Styles dashboard admin
+// ============================================================================
+
+// Fix: @use au lieu de @import (requis par Dart Sass 3+)
+// Le chemin est relatif à ce fichier (admin/dashboard/ → src/styles/)
+@use 'sass:color';
+@use '../../../styles/tokens' as *;
+
+.admin-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+  padding: $spacing-lg;
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  min-height: 100vh;
+
+  // =========================================================================
+  // EN-TÊTE
+  // =========================================================================
+  .dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: $spacing-lg;
+    margin-bottom: $spacing-md;
+
+    @media (max-width: $breakpoint-md) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .header-content {
+      flex: 1;
+
+      .dashboard-title {
+        font-size: $font-size-4xl;
+        font-weight: $font-weight-bold;
+        color: $color-text-primary;
+        margin: 0 0 $spacing-xs 0;
+        letter-spacing: -0.5px;
+
+        .highlight {
+          color: $color-primary;
+          font-weight: $font-weight-bold;
+        }
+      }
+
+      .last-sync {
+        font-size: $font-size-sm;
+        color: $color-text-secondary;
+        margin: 0;
+        font-family: $font-family-mono;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      gap: $spacing-sm;
+
+      @media (max-width: $breakpoint-md) {
+        width: 100%;
+      }
+
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: $spacing-xs;
+        padding: $spacing-sm $spacing-md;
+        border: 1px solid $color-border;
+        background: $color-background-secondary;
+        color: $color-text-primary;
+        border-radius: $radius-md;
+        cursor: pointer;
+        font-size: $font-size-sm;
+        font-weight: $font-weight-medium;
+        transition: all $transition-fast;
+
+        &:hover {
+          background: $color-border;
+          border-color: $color-primary;
+          transform: translateY(-2px);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+
+        .icon {
+          font-size: $font-size-lg;
+        }
+
+        .label {
+          @media (max-width: $breakpoint-sm) {
+            display: none;
+          }
+        }
+
+        &.btn-primary {
+          background: $color-primary;
+          border-color: $color-primary;
+          color: $color-text-on-primary;
+
+          &:hover {
+            background: color.adjust($color-primary, $lightness: -10%);
+          }
+        }
+
+        &.btn-secondary {
+          background: transparent;
+          border-color: $color-border;
+
+          &:hover {
+            background: $color-background-secondary;
+          }
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // SECTION KPI
+  // =========================================================================
+  .kpi-section {
+    margin-bottom: $spacing-lg;
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: $spacing-md;
+
+      @media (max-width: $breakpoint-lg) {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      @media (max-width: $breakpoint-sm) {
+        grid-template-columns: 1fr;
+      }
+
+      // Skeleton loading
+      .skeleton {
+        border-radius: $radius-lg;
+        background: linear-gradient(
+          90deg,
+          $color-background-secondary 25%,
+          $color-background-tertiary 50%,
+          $color-background-secondary 75%
+        );
+        background-size: 200% 100%;
+        animation: skeleton-loading 1.5s infinite;
+
+        .skeleton-content {
+          height: 150px;
+          border-radius: $radius-md;
+        }
+      }
+
+      @keyframes skeleton-loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      // État erreur
+      .error-state {
+        grid-column: 1 / -1;
+        padding: $spacing-lg;
+        background: rgba($color-error, 0.1);
+        border: 1px solid rgba($color-error, 0.3);
+        border-radius: $radius-md;
+        text-align: center;
+
+        .error-message {
+          color: $color-error;
+          font-size: $font-size-sm;
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // SECTION GRAPHIQUES
+  // =========================================================================
+  .charts-section {
+    margin-bottom: $spacing-lg;
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: $spacing-md;
+
+      @media (max-width: $breakpoint-lg) {
+        grid-template-columns: 1fr;
+      }
+
+      .chart-container {
+        background: $color-background-secondary;
+        border: 1px solid $color-border;
+        border-radius: $radius-lg;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: all $transition-medium;
+
+        &:hover {
+          border-color: $color-primary;
+          box-shadow: 0 8px 24px rgba($color-primary, 0.15);
+        }
+      }
+    }
+  }
+
+  // =========================================================================
+  // SECTION ALERTES + SANTÉ
+  // =========================================================================
+  .alerts-health-section {
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+      gap: $spacing-md;
+
+      @media (max-width: $breakpoint-lg) {
+        grid-template-columns: 1fr;
+      }
+
+      .alerts-container,
+      .health-container {
+        background: $color-background-secondary;
+        border: 1px solid $color-border;
+        border-radius: $radius-lg;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+    }
+  }
+}
+
+// ============================================================================
+// RESPONSIVE ADJUSTMENTS
+// ============================================================================
+
+@media (max-width: $breakpoint-sm) {
+  .admin-dashboard {
+    padding: $spacing-md;
+    gap: $spacing-md;
+
+    .dashboard-header {
+      .header-content {
+        .dashboard-title {
+          font-size: $font-size-2xl;
+        }
+      }
+    }
+
+    .kpi-section .kpi-grid {
+      gap: $spacing-sm;
+    }
+
+    .charts-section .charts-grid {
+      gap: $spacing-sm;
+    }
+
+    .alerts-health-section .bottom-grid {
+      gap: $spacing-sm;
+    }
+  }
+}

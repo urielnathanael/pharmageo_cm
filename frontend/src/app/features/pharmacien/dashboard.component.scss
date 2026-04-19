@@ -1,0 +1,249 @@
+// Pharmacien Dashboard v7
+
+.verify-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--pg-amber-glow);
+  border: 1px solid rgba(245, 166, 35, 0.25);
+  border-radius: var(--pg-r-lg);
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+
+  &__icon {
+    color: var(--pg-amber);
+    .material-symbols-outlined { font-size: 24px; }
+  }
+
+  &__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 200px;
+
+    strong { color: var(--pg-amber); font-size: 0.875rem; }
+    span { font-size: 0.8125rem; color: var(--pg-text-muted); }
+  }
+}
+
+.pharm-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.75rem 2rem;
+  background: var(--pg-surface-2);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-r-xl);
+  position: relative;
+  overflow: hidden;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--pg-green-glow) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  &__label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pg-green);
+    margin-bottom: 0.25rem;
+  }
+
+  &__title {
+    font-family: var(--pg-font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--pg-text);
+
+    .material-symbols-outlined { font-size: 28px; color: var(--pg-green); }
+  }
+
+  &__sync {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--pg-text-muted);
+    margin-top: 0.375rem;
+
+    .material-symbols-outlined { font-size: 15px; animation: spin 4s linear infinite; }
+  }
+
+  &__cta {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.stats-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Navigation pharmacien
+.pharm-nav {
+  background: var(--pg-surface-1);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-r-lg);
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+
+.pharm-nav__item {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.25rem;
+  color: var(--pg-text);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--pg-border);
+  transition: background var(--pg-transition), color var(--pg-transition);
+
+  &:last-child { border-bottom: none; }
+
+  &:hover {
+    background: var(--pg-surface-3);
+    color: var(--pg-green);
+    .material-symbols-outlined:first-child { color: var(--pg-green); }
+  }
+
+  .material-symbols-outlined:first-child {
+    font-size: 22px;
+    color: var(--pg-text-muted);
+    transition: color var(--pg-transition);
+  }
+
+  span:nth-child(2) { flex: 1; }
+}
+
+.pharm-nav__arrow {
+  font-size: 18px !important;
+  color: var(--pg-text-faint) !important;
+  margin-left: auto;
+}
+
+.pharm-nav__badge {
+  min-width: 22px;
+  height: 22px;
+  background: var(--pg-amber);
+  color: #1a0800;
+  border-radius: var(--pg-r-full);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  margin-left: auto;
+}
+
+// Top recherchés
+.top-searched {
+  background: var(--pg-surface-1);
+  border: 1px solid var(--pg-border);
+  border-radius: var(--pg-r-lg);
+  padding: 1.5rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+
+    h2 {
+      font-family: var(--pg-font-display);
+      font-size: 0.875rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--pg-text-muted);
+    }
+
+    .material-symbols-outlined { color: var(--pg-amber); font-size: 20px; }
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+}
+
+.top-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  &__rank {
+    font-family: var(--pg-font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pg-text-faint);
+    min-width: 28px;
+
+    &[data-rank="1"] { color: var(--pg-amber); }
+    &[data-rank="2"] { color: var(--pg-text-muted); }
+    &[data-rank="3"] { color: #b87333; }
+  }
+
+  &__bar-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__name {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--pg-text);
+  }
+
+  &__bar {
+    height: 4px;
+    background: var(--pg-surface-3);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  &__bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--pg-green) 0%, var(--pg-green-dim) 100%);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+  }
+
+  &__count {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--pg-text-muted);
+    min-width: 40px;
+    text-align: right;
+  }
+}

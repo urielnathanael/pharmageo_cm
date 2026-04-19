@@ -1,0 +1,133 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — users-list.component.html -->
+<app-header></app-header>
+
+<main class="page-container">
+  <div class="page-header">
+    <div>
+      <h1>👥 Gestion des Utilisateurs</h1>
+      <p class="page-subtitle">{{ total() }} utilisateur(s) au total</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary" (click)="exportPdf()">📄 Exporter PDF</button>
+      <button class="btn btn-secondary" (click)="exportCsv()">📊 Exporter CSV</button>
+      <a routerLink="/admin/users/create" class="btn btn-primary">➕ Ajouter</a>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-bar">
+    <input class="filter-input filter-input--wide" type="text"
+           placeholder="🔍 Rechercher par nom, email, téléphone..."
+           [(ngModel)]="filters.search"
+           (ngModelChange)="onSearch($event)" />
+
+    <select class="filter-input" [(ngModel)]="filters.role" (change)="applyFilters()">
+      <option value="">Tous les rôles</option>
+      <option value="patient">Patient</option>
+      <option value="pharmacien">Pharmacien</option>
+      <option value="admin">Admin</option>
+      <option value="super_admin">Super Admin</option>
+    </select>
+
+    <select class="filter-input" [(ngModel)]="filters.status" (change)="applyFilters()">
+      <option value="">Tous les statuts</option>
+      <option value="active">Actif</option>
+      <option value="inactive">Désactivé</option>
+      <option value="blacklisted">Liste noire</option>
+      <option value="locked">Verrouillé</option>
+    </select>
+
+    <input class="filter-input" type="date" [(ngModel)]="filters.date_from" (change)="applyFilters()" />
+    <input class="filter-input" type="date" [(ngModel)]="filters.date_to" (change)="applyFilters()" />
+
+    <button class="btn btn-ghost" (click)="resetFilters()">🔄 Réinitialiser</button>
+  </div>
+
+  <!-- Loading -->
+  <app-skeleton-loader *ngIf="loading()" variant="table" [count]="8"></app-skeleton-loader>
+
+  <!-- Empty -->
+  <app-empty-state *ngIf="!loading() && users().length === 0"
+    icon="👥" title="Aucun utilisateur trouvé"
+    message="Aucun utilisateur ne correspond à vos critères de recherche."
+    ctaLabel="Réinitialiser les filtres" (ctaClick)="resetFilters()">
+  </app-empty-state>
+
+  <!-- Tableau -->
+  <div class="table-wrapper" *ngIf="!loading() && users().length > 0">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Rôle</th>
+          <th class="hide-mobile">Statut</th>
+          <th class="hide-mobile">Dernière connexion</th>
+          <th class="hide-mobile">Inscription</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of users()">
+          <td>
+            <div class="user-cell">
+              <div class="avatar">{{ user.first_name[0] }}{{ user.last_name[0] }}</div>
+              <div>
+                <div class="user-name">{{ user.first_name }} {{ user.last_name }}</div>
+                <div class="user-email">{{ user.email }}</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="roleClass(user.role)">{{ user.role }}</span>
+          </td>
+          <td class="hide-mobile">
+            <span class="badge" [ngClass]="statusClass(user)"
+                  [title]="user.blacklist_reason ?? ''">
+              {{ statusLabel(user) }}
+            </span>
+          </td>
+          <td class="hide-mobile">{{ user.last_login_at ? (user.last_login_at | date:'dd/MM/yy HH:mm':'fr') : '—' }}</td>
+          <td class="hide-mobile">{{ user.created_at | date:'dd/MM/yyyy':'fr' }}</td>
+          <td class="actions-cell">
+            <div class="menu-wrapper">
+              <button class="btn-menu" (click)="toggleMenu(user.id)" title="Actions">⋮</button>
+              <div class="dropdown" *ngIf="openMenuId() === user.id">
+                <a [routerLink]="['/admin/users', user.id]">👁 Voir le profil</a>
+                <a [routerLink]="['/admin/users', user.id]" [queryParams]="{edit:1}">✏️ Modifier</a>
+                <button *ngIf="!user.is_active && !user.is_blacklisted" (click)="activate(user.id)">🔓 Activer</button>
+                <button *ngIf="user.is_active" (click)="openConfirm('deactivate', user.id)">🔇 Désactiver</button>
+                <button *ngIf="!user.is_blacklisted" (click)="openConfirm('blacklist', user.id)">⚫ Liste noire</button>
+                <button *ngIf="user.is_blacklisted" (click)="unblacklist(user.id)">✅ Retirer liste noire</button>
+                <button (click)="resetPassword(user.id)">🔑 Forcer reset MDP</button>
+                <a [routerLink]="['/admin/users', user.id]" [queryParams]="{tab:'history'}">📋 Historique</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button class="btn-page" [disabled]="page() === 1" (click)="changePage(page()-1)">◀</button>
+      <button *ngFor="let p of pages()" class="btn-page" [class.active]="p === page()" (click)="changePage(p)">{{ p }}</button>
+      <button class="btn-page" [disabled]="page() === totalPages" (click)="changePage(page()+1)">▶</button>
+    </div>
+  </div>
+</main>
+
+<!-- Modal confirmation -->
+<div class="modal-overlay" *ngIf="showConfirmModal()" (click)="showConfirmModal.set(false)">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <h2>{{ confirmAction() === 'deactivate' ? '🔇 Désactiver l\'utilisateur' : '⚫ Mettre en liste noire' }}</h2>
+    <p>Cette action nécessite un motif obligatoire.</p>
+    <textarea class="modal-textarea" [(ngModel)]="confirmReason"
+              placeholder="Motif de la décision..." rows="3"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" (click)="showConfirmModal.set(false)">Annuler</button>
+      <button class="btn btn-danger" (click)="submitConfirm()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<app-footer></app-footer>

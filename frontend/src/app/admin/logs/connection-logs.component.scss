@@ -1,0 +1,21 @@
+// Logs — connexions v7
+
+.event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--pg-r-full);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  &--success { background: var(--pg-green-glow);  color: var(--pg-green); }
+  &--failed  { background: var(--pg-red-glow);    color: var(--pg-red); }
+  &--logout  { background: var(--pg-surface-3);   color: var(--pg-text-muted); }
+  &--locked  { background: var(--pg-amber-glow);  color: var(--pg-amber); }
+  &--reset   { background: var(--pg-blue-glow);   color: var(--pg-blue); }
+}
+
+.filters-bar { margin-bottom: 1.5rem; }

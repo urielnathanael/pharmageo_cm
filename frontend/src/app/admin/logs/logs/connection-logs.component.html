@@ -1,0 +1,92 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — connection-logs.component.html -->
+<!-- FIX v5.1 : filtre email → ip_address, affichage log.city (normalisé depuis location_city) -->
+<app-header></app-header>
+<main class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h1>📋 Journal des Connexions</h1>
+      <p class="page-subtitle">{{ today }}</p>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary" (click)="exportPdf()">📄 PDF</button>
+      <button class="btn btn-secondary" (click)="exportCsv()">📊 CSV</button>
+    </div>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="stats-grid">
+    <div class="stat-card stat-card--green">
+      <div class="stat-icon">🟢</div>
+      <div class="stat-value">{{ stats().success_today }}</div>
+      <div class="stat-label">Connexions réussies (30j)</div>
+    </div>
+    <div class="stat-card stat-card--red">
+      <div class="stat-icon">🔴</div>
+      <div class="stat-value">{{ stats().failed_today }}</div>
+      <div class="stat-label">Tentatives échouées (30j)</div>
+    </div>
+    <div class="stat-card stat-card--orange">
+      <div class="stat-icon">🔒</div>
+      <div class="stat-value">{{ stats().locked_accounts }}</div>
+      <div class="stat-label">Comptes verrouillés (30j)</div>
+    </div>
+    <div class="stat-card stat-card--blue">
+      <div class="stat-icon">👥</div>
+      <div class="stat-value">{{ stats().active_users_7d }}</div>
+      <div class="stat-label">Connexions réussies (7j)</div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="filters-bar">
+    <select class="filter-input" [(ngModel)]="filters.event_type" (change)="load()">
+      <option value="">Tous les événements</option>
+      <option value="login_success">Connexion réussie</option>
+      <option value="login_failed">Connexion échouée</option>
+      <option value="logout">Déconnexion</option>
+      <option value="account_locked">Compte verrouillé</option>
+      <option value="password_reset_request">Reset mot de passe</option>
+    </select>
+    <input class="filter-input" type="date" [(ngModel)]="filters.date_from" (change)="load()" />
+    <input class="filter-input" type="date" [(ngModel)]="filters.date_to" (change)="load()" />
+    <input class="filter-input" type="text" placeholder="Filtrer par IP..." [(ngModel)]="filters.ip_address" (keyup.enter)="load()" />
+    <button class="btn btn-ghost" (click)="resetFilters()">🔄 Réinitialiser</button>
+  </div>
+
+  <app-skeleton-loader *ngIf="loading()" variant="table" [count]="10"></app-skeleton-loader>
+
+  <div class="table-wrapper" *ngIf="!loading()">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date/Heure</th>
+          <th>Utilisateur</th>
+          <th>Événement</th>
+          <th>IP</th>
+          <th class="hide-mobile">Appareil</th>
+          <th class="hide-mobile">Ville</th>
+          <th class="hide-mobile">Motif</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let log of logs()">
+          <td>{{ log.created_at | date:'dd/MM/yy HH:mm' }}</td>
+          <td>{{ log.user_id ?? '—' }}</td>
+          <td>
+            <span class="badge" [ngClass]="eventClass(log.event_type)">
+              {{ log.event_type ?? '—' }}
+            </span>
+          </td>
+          <td><code>{{ log.ip_address ?? '—' }}</code></td>
+          <td class="hide-mobile">{{ log.user_agent ?? '—' }}</td>
+          <td class="hide-mobile">{{ log.city ?? '—' }}</td>
+          <td class="hide-mobile">{{ log.failure_reason ?? '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <div *ngIf="logs().length === 0" class="empty-msg">Aucun log trouvé pour ces critères.</div>
+  </div>
+
+</main>
+<app-footer></app-footer>

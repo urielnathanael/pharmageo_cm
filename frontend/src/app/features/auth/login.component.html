@@ -1,0 +1,200 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — login.component.html -->
+<!-- Fidèle maquette 01/02 : dark theme, toggle Patient/Pharmacie, glassmorphism card -->
+
+<div class="login-page">
+
+  <!-- ── Fond animé ───────────────────────────────────────────────────────── -->
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid"  aria-hidden="true"></div>
+
+  <!-- ── Header hors carte ───────────────────────────────────────────────── -->
+  <header class="login-header">
+    <h1 class="brand-name">PharmaGeo CM</h1>
+    <p class="brand-tagline">Votre passerelle pharmaceutique</p>
+  </header>
+
+  <!-- ── Carte principale ────────────────────────────────────────────────── -->
+  <main class="login-card" role="main">
+
+    <!-- Toggle Patient / Pharmacie -->
+    <div class="tab-switcher" role="tablist" aria-label="Type de compte">
+      <button
+        role="tab"
+        class="tab-btn"
+        [class.tab-active]="isPatient()"
+        [attr.aria-selected]="isPatient()"
+        (click)="selectTab('patient')"
+        type="button">
+        PATIENT
+      </button>
+      <button
+        role="tab"
+        class="tab-btn"
+        [class.tab-active]="!isPatient()"
+        [attr.aria-selected]="!isPatient()"
+        (click)="selectTab('pharmacie')"
+        type="button">
+        PHARMACIE
+      </button>
+    </div>
+
+    <!-- Formulaire -->
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate autocomplete="on">
+
+      <!-- Message d'erreur global -->
+      <div class="error-banner" *ngIf="errorMessage()" role="alert" aria-live="polite">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        {{ errorMessage() }}
+      </div>
+
+      <!-- Email -->
+      <div class="field-group">
+        <label class="field-label" for="email">ADRESSE EMAIL</label>
+        <div class="input-wrapper" [class.input-error]="isInvalid('email')">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <rect x="2" y="4" width="20" height="16" rx="2"/>
+              <path d="m2 7 10 7 10-7"/>
+            </svg>
+          </span>
+          <input
+            id="email"
+            type="email"
+            formControlName="email"
+            placeholder="nom@exemple.com"
+            autocomplete="email"
+            [attr.aria-invalid]="isInvalid('email')"
+            aria-describedby="email-error"
+          />
+        </div>
+        <span
+          id="email-error"
+          class="field-error"
+          *ngIf="isInvalid('email')"
+          role="alert">
+          {{ getError('email') }}
+        </span>
+      </div>
+
+      <!-- Mot de passe -->
+      <div class="field-group">
+        <div class="field-label-row">
+          <label class="field-label" for="password">MOT DE PASSE</label>
+          <a routerLink="/forgot-password" class="forgot-link">MOT DE PASSE OUBLIÉ ?</a>
+        </div>
+        <div class="input-wrapper" [class.input-error]="isInvalid('password')">
+          <span class="input-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+          </span>
+          <input
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            [attr.aria-invalid]="isInvalid('password')"
+            aria-describedby="password-error"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePassword()"
+            [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'">
+            <!-- Œil ouvert -->
+            <svg *ngIf="!showPassword()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <!-- Œil barré -->
+            <svg *ngIf="showPassword()" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </button>
+        </div>
+        <span
+          id="password-error"
+          class="field-error"
+          *ngIf="isInvalid('password')"
+          role="alert">
+          {{ getError('password') }}
+        </span>
+      </div>
+
+      <!-- Remember me -->
+      <label class="remember-label">
+        <div class="custom-checkbox">
+          <input
+            type="checkbox"
+            formControlName="rememberMe"
+            id="rememberMe"
+            aria-label="Rester connecté"
+          />
+          <span class="checkbox-visual" aria-hidden="true">
+            <svg width="11" height="9" viewBox="0 0 11 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4.5 4 7.5 10 1"/>
+            </svg>
+          </span>
+        </div>
+        <span>Rester connecté</span>
+      </label>
+
+      <!-- Bouton connexion -->
+      <button
+        type="submit"
+        class="btn-primary"
+        [disabled]="loading()"
+        [class.btn-loading]="loading()">
+        <span *ngIf="!loading()">Se connecter</span>
+        <span *ngIf="loading()" class="spinner-wrapper">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Connexion…</span>
+        </span>
+      </button>
+
+      <!-- Séparateur OU -->
+      <div class="divider" aria-hidden="true">
+        <span>OU</span>
+      </div>
+
+      <!-- CTA secondaire -->
+      <button
+        type="button"
+        class="btn-secondary"
+        [routerLink]="registerPath()">
+        {{ registerLabel() }}
+      </button>
+
+    </form>
+
+    <!-- Footer professionnel -->
+    <div class="pro-footer">
+      <p class="pro-text">Vous êtes un professionnel ?</p>
+      <a class="pro-link" (click)="goToPharmacieSpace()" role="button" tabindex="0">
+        Accéder à l'espace pharmacie
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+      </a>
+    </div>
+
+  </main>
+
+  <!-- ── Notice RGPD ──────────────────────────────────────────────────────── -->
+  <footer class="rgpd-notice" aria-label="Information confidentialité">
+    <svg class="rgpd-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="m9 12 2 2 4-4"/>
+    </svg>
+    <p class="rgpd-text">
+      VOS DONNÉES NE SONT PAS PARTAGÉES AVEC DES TIERS.<br>
+      GÉOLOCALISATION NON CONSERVÉE.
+    </p>
+  </footer>
+
+</div>

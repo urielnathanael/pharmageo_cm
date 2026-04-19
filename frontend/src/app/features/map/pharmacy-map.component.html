@@ -1,0 +1,201 @@
+<div class="pharmacy-map-container">
+  <!-- Sidebar gauche avec menu et recherche -->
+  <aside class="map-sidebar">
+    <!-- Header sidebar -->
+    <div class="sidebar-header">
+      <h2 class="portail-title">
+        <span class="portail-icon">🔬</span> PORTAIL<br />PHARMALINK
+      </h2>
+      <p class="portail-subtitle">OBSERVATOIRE ALCHIMISTE</p>
+    </div>
+
+    <!-- Menu principal -->
+    <nav class="sidebar-menu">
+      <div class="menu-item active">
+        <span class="menu-icon">📍</span>
+        <span class="menu-label">CARTE</span>
+      </div>
+      <div class="menu-item">
+        <span class="menu-icon">📦</span>
+        <span class="menu-label">INVENTAIRE</span>
+      </div>
+      <div class="menu-item">
+        <span class="menu-icon">👤</span>
+        <span class="menu-label">TRAÇABILITÉ</span>
+      </div>
+      <div class="menu-item">
+        <span class="menu-icon">📊</span>
+        <span class="menu-label">ANALYTIQUE</span>
+      </div>
+    </nav>
+
+    <!-- Barre de recherche -->
+    <div class="search-section">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input
+          type="text"
+          class="search-input"
+          placeholder="Rechercher un médicament..."
+          (input)="onSearchInput($event)"
+          [value]="searchQuery()"
+        />
+      </div>
+    </div>
+
+    <!-- Filtres rapides -->
+    <div class="filter-section">
+      <button class="filter-badge available-only">● DISPONIBLE UNIQUEMENT</button>
+      <button class="filter-badge">OUVERT MAINTENANT</button>
+    </div>
+
+    <!-- Fiche pharmacie active -->
+    @if (selectedPharmacy(); as pharmacy) {
+      <div class="active-pharmacy-card">
+        <!-- Image simulation -->
+        <div class="pharmacy-images-carousel">
+          <div class="carousel-item">
+            <div class="pharmacy-image-placeholder">📷 Photo 1</div>
+          </div>
+          <div class="carousel-item">
+            <div class="pharmacy-image-placeholder">📷 Photo 2</div>
+          </div>
+          <div class="carousel-item">
+            <div class="pharmacy-image-placeholder">📷 Photo 3</div>
+          </div>
+        </div>
+
+        <!-- Infos pharmacie -->
+        <div class="pharmacy-info">
+          <h3 class="pharmacy-name">{{ pharmacy.name }}</h3>
+          <p class="pharmacy-address">{{ pharmacy.address }}</p>
+          <div class="pharmacy-meta">
+            <span class="distance">
+              📍 {{ pharmacy.distance || 0 }}m
+            </span>
+          </div>
+
+          <div class="pharmacy-details">
+            <div class="detail-item">
+              <span class="detail-icon">📞</span>
+              <span class="detail-text">{{ pharmacy.phoneNumber }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">🕐</span>
+              <span class="detail-text">Ouvert • Ferme à 21:00</span>
+            </div>
+          </div>
+
+          <!-- Status badge -->
+          <div class="status-badges">
+            @if (pharmacy.stockAvailability === 'available_only') {
+              <span class="status-badge available">● DISPONIBLE UNIQUEMENT</span>
+            } @else if (pharmacy.stockAvailability === 'open_now') {
+              <span class="status-badge open">● OUVERT MAINTENANT</span>
+            }
+          </div>
+
+          <!-- Bouton réserver -->
+          <button
+            class="btn-reserve"
+            (click)="showDetailModal.set(true); detailModal.loadPharmacyDetail(pharmacy.id)"
+          >
+            RÉSERVER CE TRAITEMENT
+          </button>
+        </div>
+      </div>
+    }
+
+    <!-- Section configuration -->
+    <div class="sidebar-footer">
+      <div class="menu-item">
+        <span class="menu-icon">⚙️</span>
+        <span class="menu-label">CONFIGURATION</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Zone carte principale -->
+  <main class="map-main">
+    <!-- Indicateur de chargement -->
+    @if (isLoading()) {
+      <div class="map-loading-overlay">
+        <div class="spinner"></div>
+        <p>Chargement des pharmacies...</p>
+      </div>
+    }
+
+    <!-- Erreur de géolocalisation -->
+    @if (locationError()) {
+      <div class="map-alert warning">
+        <span class="alert-icon">⚠️</span>
+        <span>{{ locationError() }}</span>
+        <button (click)="requestUserLocation()" class="alert-btn">
+          Réessayer
+        </button>
+      </div>
+    }
+
+    <!-- Erreur générale -->
+    @if (errorMessage()) {
+      <div class="map-alert error">
+        <span class="alert-icon">❌</span>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Conteneur carte Leaflet -->
+    <div #mapContainer class="leaflet-container"></div>
+
+    <!-- Légende en bas -->
+    <div class="map-legend">
+      <span class="legend-title">LÉGENDE DE LA CARTE</span>
+      <div class="legend-items">
+        <span class="legend-item">
+          <span class="legend-dot available"></span> DISPONIBLE
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot rupture"></span> RUPTURE
+        </span>
+        <span class="legend-item">
+          <span class="legend-dot partner"></span> PARTENAIRE
+        </span>
+      </div>
+    </div>
+
+    <!-- Contrôles de zoom personnalisés -->
+    <div class="map-controls">
+      <button
+        class="zoom-btn"
+        (click)="map.zoomIn()"
+        title="Zoom avant"
+      >
+        ➕
+      </button>
+      <button
+        class="zoom-btn"
+        (click)="map.zoomOut()"
+        title="Zoom arrière"
+      >
+        ➖
+      </button>
+      <button
+        class="zoom-btn reset"
+        (click)="resetMap()"
+        title="Réinitialiser"
+      >
+        🎯
+      </button>
+    </div>
+  </main>
+
+  <!-- Modal détail pharmacie -->
+  @if (showDetailModal()) {
+    <app-pharmacy-detail-modal
+      #detailModal
+      [pharmacy]="selectedPharmacy()"
+      (close)="showDetailModal.set(false)"
+      (centerMap)="centerOnPharmacy($event)"
+    ></app-pharmacy-detail-modal>
+  }
+</div>

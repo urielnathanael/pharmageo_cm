@@ -1,0 +1,57 @@
+# ============================================================
+# PharmaGeo CM — Dépendances Python (versions stables Avril 2026)
+# Fichier    : backend/requirements.txt
+# Auteur     : Nathanael Ketsiam
+# Version    : 1.2 | Avril 2026
+# Compatibilité : Python 3.11 / 3.12 / 3.13 | Windows 11 / Linux
+# Installation  : pip install -r requirements.txt
+# ============================================================
+
+# ── Framework Web ─────────────────────────────────────────────────────────
+# FastAPI : dernière stable (supporte Pydantic v2 uniquement depuis 0.130+)
+fastapi[standard]==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+websockets==15.0.1            # WebSocket stable pour FastAPI
+
+# ── Base de données ───────────────────────────────────────────────────────
+sqlalchemy==2.0.40            # ORM — dernière stable
+pymysql==1.1.1                # driver MySQL pur Python (sync)
+aiomysql==0.2.0               # driver MySQL async (requis par get_async_session)
+cryptography==44.0.2          # requis pour connexions SSL pymysql
+
+# ── Validation / Config ───────────────────────────────────────────────────
+pydantic==2.11.3              # v2 — 50x plus rapide que v1
+pydantic-settings==2.9.1      # gestion .env
+python-dotenv==1.1.0
+
+# ── Authentification ──────────────────────────────────────────────────────
+python-jose[cryptography]==3.3.0   # JWT — stable
+passlib[bcrypt]==1.7.4             # hachage bcrypt
+
+# ── Rate Limiting ─────────────────────────────────────────────────────────
+slowapi==0.1.9
+
+# ── Logs ──────────────────────────────────────────────────────────────────
+loguru==0.7.3                 # dernière stable
+
+# ── Export PDF ────────────────────────────────────────────────────────────
+reportlab==4.4.1              # PDF — stable avril 2026
+
+# ── Export Excel ──────────────────────────────────────────────────────────
+openpyxl==3.1.5               # Excel .xlsx
+
+# ── Notifications SMS Afrique ─────────────────────────────────────────────
+africastalking==1.2.7
+
+# ── Tests ─────────────────────────────────────────────────────────────────
+pytest==8.3.5
+pytest-asyncio==0.26.0
+httpx==0.28.1                 # client HTTP pour tests FastAPI
+anyio==4.9.0                  # backend async compatible pytest-asyncio
+
+# ── 2FA TOTP ──────────────────────────────────────────────────────────────
+pyotp==2.9.0                  # TOTP Google Authenticator (TÂCHE H)
+
+# ── Migrations BDD ────────────────────────────────────────────────────────
+alembic==1.13.1               # Migrations versionnées (TÂCHE A — RÈGLE 11)

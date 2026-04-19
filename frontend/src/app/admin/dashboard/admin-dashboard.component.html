@@ -1,0 +1,111 @@
+<!-- ============================================================================
+     PharmaGeo CM — admin-dashboard.component.html
+     Nathanael Ketsiam — Tableau de bord admin
+     ============================================================================ -->
+
+<div class="admin-dashboard">
+  <!-- ========================================================================
+       EN-TÊTE : Titre + Actions (Refresh, Export)
+       ======================================================================== -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1 class="dashboard-title">
+        Tableau de bord <span class="highlight">PharmaLink</span>
+      </h1>
+      <p class="last-sync">{{ 'Dernière synchronisation ledger' }} {{ lastSync() | date: 'short' }}</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" (click)="onRefresh()" title="Rafraîchir">
+        <span class="icon">🔄</span>
+        <span class="label">Actualiser</span>
+      </button>
+      <button class="btn btn-secondary" (click)="onExportCsv()" title="Exporter en CSV">
+        <span class="icon">📥</span>
+        <span class="label">Exporter</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       SECTION 1 : 4 KPI CARDS
+       ======================================================================== -->
+  <section class="kpi-section">
+    <div class="kpi-grid">
+      <!-- Loading skeleton -->
+      <ng-container *ngIf="kpiWidget().loading">
+        <div class="kpi-card skeleton" *ngFor="let i of [0, 1, 2, 3]">
+          <div class="skeleton-content"></div>
+        </div>
+      </ng-container>
+
+      <!-- Erreur -->
+      <div class="error-state" *ngIf="kpiWidget().error && !kpiWidget().loading">
+        <p class="error-message">{{ kpiWidget().error }}</p>
+      </div>
+
+      <!-- Données -->
+      <ng-container *ngIf="kpiWidget().data && !kpiWidget().loading">
+        <app-kpi-card
+          *ngFor="let metric of kpiWidget().data"
+          [metric]="metric"
+          [routerLink]="metric.link || ''"
+        ></app-kpi-card>
+      </ng-container>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 2 : GRAPHIQUES (2 colonnes)
+       ======================================================================== -->
+  <section class="charts-section">
+    <div class="charts-grid">
+      <!-- Graphique : Volume de réservations (Barre) -->
+      <div class="chart-container">
+        <app-bar-chart-widget
+          [title]="'Volume de réservations'"
+          [subtitle]="'Analyse des 7 derniers jours'"
+          [widget]="reservationsWidget()"
+          [loading]="reservationsWidget().loading"
+          [error]="reservationsWidget().error"
+        ></app-bar-chart-widget>
+      </div>
+
+      <!-- Graphique : Répartition réseau (Donut) -->
+      <div class="chart-container">
+        <app-donut-chart-widget
+          [title]="'Répartition du réseau'"
+          [subtitle]="'Par type d\'intégration'"
+          [widget]="networkWidget()"
+          [loading]="networkWidget().loading"
+          [error]="networkWidget().error"
+        ></app-donut-chart-widget>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       SECTION 3 : ALERTES + SANTÉ SERVEURS (2 colonnes)
+       ======================================================================== -->
+  <section class="alerts-health-section">
+    <div class="bottom-grid">
+      <!-- Alertes critiques -->
+      <div class="alerts-container">
+        <app-alerts-widget
+          [widget]="alertsWidget()"
+          [loading]="alertsWidget().loading"
+          [error]="alertsWidget().error"
+        ></app-alerts-widget>
+      </div>
+
+      <!-- Santé serveurs -->
+      <div class="health-container">
+        <app-server-health-widget
+          [widget]="healthWidget()"
+          [loading]="healthWidget().loading"
+          [error]="healthWidget().error"
+        ></app-server-health-widget>
+      </div>
+    </div>
+  </section>
+</div>

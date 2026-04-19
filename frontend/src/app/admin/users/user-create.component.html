@@ -1,0 +1,68 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — user-create.component.html -->
+<app-header></app-header>
+<main class="page-container">
+  <div class="page-header">
+    <div>
+      <a routerLink="/admin/users" class="back-link">← Retour à la liste</a>
+      <h1>➕ Créer un utilisateur</h1>
+    </div>
+  </div>
+
+  <div class="form-card">
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Prénom *</label>
+          <input formControlName="first_name" placeholder="Jean" [class.is-error]="hasError('first_name','required') || hasError('first_name','minlength')" />
+          <span class="error-msg" *ngIf="hasError('first_name','required')">Le prénom est requis</span>
+          <span class="error-msg" *ngIf="hasError('first_name','minlength')">Minimum 2 caractères</span>
+        </div>
+        <div class="form-group">
+          <label>Nom *</label>
+          <input formControlName="last_name" placeholder="Dupont" [class.is-error]="hasError('last_name','required')" />
+          <span class="error-msg" *ngIf="hasError('last_name','required')">Le nom est requis</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        <input formControlName="email" type="email" placeholder="jean.dupont@email.com" [class.is-error]="hasError('email','email') || hasError('email','required')" />
+        <span class="error-msg" *ngIf="hasError('email','required')">L'email est requis</span>
+        <span class="error-msg" *ngIf="hasError('email','email')">Format email invalide</span>
+      </div>
+
+      <div class="form-group">
+        <label>Téléphone (+237XXXXXXXXX)</label>
+        <input formControlName="phone" placeholder="+237612345678" [class.is-error]="hasError('phone','pattern')" />
+        <span class="error-msg" *ngIf="hasError('phone','pattern')">Format : +237 suivi de 9 chiffres</span>
+      </div>
+
+      <div class="form-group">
+        <label>Rôle *</label>
+        <select formControlName="role">
+          <option value="patient">Patient</option>
+          <option value="pharmacien">Pharmacien</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Mot de passe *</label>
+        <input formControlName="password" type="password" placeholder="Min. 8 caractères, 1 majuscule, 1 chiffre"
+               [class.is-error]="hasError('password','required') || hasError('password','minlength') || hasError('password','noUppercase') || hasError('password','noDigit')" />
+        <span class="error-msg" *ngIf="hasError('password','required')">Le mot de passe est requis</span>
+        <span class="error-msg" *ngIf="hasError('password','minlength')">Minimum 8 caractères</span>
+        <span class="error-msg" *ngIf="hasError('password','noUppercase')">Doit contenir au moins 1 majuscule</span>
+        <span class="error-msg" *ngIf="hasError('password','noDigit')">Doit contenir au moins 1 chiffre</span>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/admin/users" class="btn btn-ghost">Annuler</a>
+        <button type="submit" class="btn btn-primary" [disabled]="form.invalid || submitting()">
+          {{ submitting() ? 'Création...' : '✅ Créer l\'utilisateur' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</main>
+<app-footer></app-footer>

@@ -1,0 +1,92 @@
+<!-- Nathanael Ketsiam — PharmaGeo CM — user-detail.component.html -->
+<app-header></app-header>
+<main class="page-container">
+
+  <div class="page-header">
+    <div>
+      <a routerLink="/admin/users" class="back-link">← Retour à la liste</a>
+      <h1>👤 Fiche Utilisateur</h1>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-secondary" (click)="printFiche()">🖨️ Imprimer PDF</button>
+    </div>
+  </div>
+
+  <app-skeleton-loader *ngIf="loading()" variant="card" [count]="3"></app-skeleton-loader>
+
+  <ng-container *ngIf="!loading() && user() as u">
+    <!-- Tabs -->
+    <div class="tabs">
+      <button [class.active]="activeTab()==='info'" (click)="activeTab.set('info')">ℹ️ Informations</button>
+      <button [class.active]="activeTab()==='logs'" (click)="activeTab.set('logs')">📋 Connexions</button>
+      <button [class.active]="activeTab()==='audit'" (click)="activeTab.set('audit')">🔍 Audit</button>
+    </div>
+
+    <!-- Section Info -->
+    <div *ngIf="activeTab()==='info'" class="card-section">
+      <div class="user-hero">
+        <div class="avatar avatar--lg">{{ u.first_name[0] }}{{ u.last_name[0] }}</div>
+        <div>
+          <h2>{{ u.first_name }} {{ u.last_name }}</h2>
+          <p>{{ u.email }}</p>
+          <span class="badge" [ngClass]="u.role === 'super_admin' ? 'badge--purple' : u.role === 'admin' ? 'badge--red' : u.role === 'pharmacien' ? 'badge--blue' : 'badge--gray'">
+            {{ u.role.toUpperCase() }}
+          </span>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item"><span class="info-label">Statut</span><span class="info-value">{{ statusLabel() }}</span></div>
+        <div class="info-item"><span class="info-label">Téléphone</span><span class="info-value">{{ u.phone ?? '—' }}</span></div>
+        <div class="info-item"><span class="info-label">Inscription</span><span class="info-value">{{ u.created_at | date:'dd/MM/yyyy' }}</span></div>
+        <div class="info-item"><span class="info-label">Dernière connexion</span><span class="info-value">{{ u.last_login_at ? (u.last_login_at | date:'dd/MM/yyyy HH:mm') : '—' }}</span></div>
+        <div class="info-item"><span class="info-label">Connexions totales</span><span class="info-value">{{ u.login_count }}</span></div>
+        <div class="info-item" *ngIf="u.is_blacklisted">
+          <span class="info-label">Motif liste noire</span>
+          <span class="info-value info-value--danger">{{ u.blacklist_reason ?? '—' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Logs connexion -->
+    <div *ngIf="activeTab()==='logs'" class="card-section">
+      <h3>📋 Historique des connexions</h3>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr><th>Date/Heure</th><th>Événement</th><th>IP</th><th>Motif d'échec</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of logs()">
+              <td>{{ log.created_at | date:'dd/MM/yy HH:mm' }}</td>
+              <td><span class="badge" [ngClass]="eventClass(log.event_type)">{{ log.event_type }}</span></td>
+              <td>{{ log.ip_address }}</td>
+              <td>{{ log.failure_reason ?? '—' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Section Audit -->
+    <div *ngIf="activeTab()==='audit'" class="card-section">
+      <h3>🔍 Journal d'audit</h3>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr><th>Date</th><th>Action</th><th>Table</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of auditLogs()">
+              <td>{{ log.created_at | date:'dd/MM/yy HH:mm' }}</td>
+              <td><code>{{ log.action }}</code></td>
+              <td>{{ log.table_name }}</td>
+              <td>{{ log.description }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </ng-container>
+</main>
+<app-footer></app-footer>

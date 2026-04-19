@@ -1,0 +1,99 @@
+# ============================================================
+# PharmaGeo CM — Docker Compose Production
+# Fichier    : docker-compose.yml
+# Auteur     : Nathanael Ketsiam
+# Version    : 1.0 | Avril 2026
+# Usage      : docker-compose --env-file .env.production up -d
+# ============================================================
+
+version: '3.9'
+
+services:
+
+  # ── Base de données MySQL 8 ──────────────────────────────────
+  db:
+    image: mysql:8.0
+    container_name: pharmageo_db
+    restart: always
+    environment:
+      MYSQL_DATABASE:      ${MYSQL_DATABASE:-pharmageo_prod}
+      MYSQL_USER:          ${MYSQL_USER:-pharmageo_user}
+      MYSQL_PASSWORD:      ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:     ["CMD", "mysqladmin", "ping", "-h", "localhost",
+                 "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout:  5s
+      retries:  10
+      start_period: 30s
+    networks:
+      - pharmageo_net
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_unicode_ci
+      --default-authentication-plugin=mysql_native_password
+
+  # ── Backend FastAPI ──────────────────────────────────────────
+  backend:
+    build:
+      context:    ./backend
+      dockerfile: Dockerfile
+    container_name: pharmageo_backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL:              mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@db:3306/${MYSQL_DATABASE}?charset=utf8mb4
+      JWT_SECRET_KEY:            ${JWT_SECRET_KEY}
+      JWT_ALGORITHM:             ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-30}
+      REFRESH_TOKEN_EXPIRE_DAYS:   ${REFRESH_TOKEN_EXPIRE_DAYS:-7}
+      NOTIFICATION_CHANNEL:      ${NOTIFICATION_CHANNEL:-console}
+      AFRICASTALKING_USERNAME:   ${AFRICASTALKING_USERNAME:-}
+      AFRICASTALKING_API_KEY:    ${AFRICASTALKING_API_KEY:-}
+      UPLOAD_DIR:                /app/uploads
+      BACKUP_DIR:                /app/backups
+      LOG_DIR:                   /app/logs
+      MAX_LOGIN_ATTEMPTS:        ${MAX_LOGIN_ATTEMPTS:-5}
+      LOCKOUT_DURATION_MINUTES:  ${LOCKOUT_DURATION_MINUTES:-15}
+      FRONTEND_URL:              ${FRONTEND_URL:-https://pharmageo.cm}
+      LOG_LEVEL:                 ${LOG_LEVEL:-WARNING}
+    volumes:
+      - ./backend/uploads:/app/uploads
+      - ./backend/logs:/app/logs
+      - ./backups:/app/backups
+    expose:
+      - "8000"          # non exposé publiquement — passe par Nginx
+    networks:
+      - pharmageo_net
+
+  # ── Nginx — Reverse proxy + SSL + Frontend ───────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: pharmageo_nginx
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./frontend/dist/pharmageo-cm/browser:/usr/share/nginx/html:ro
+      - ./nginx/certbot/www:/var/www/certbot:ro
+    networks:
+      - pharmageo_net
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  pharmageo_net:
+    driver: bridge
